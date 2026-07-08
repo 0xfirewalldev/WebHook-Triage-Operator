@@ -1,0 +1,2 @@
+{"timestamp":"2026-07-08T17:24:01.612Z","payload":{"id":"evt_002","event":"database.connection_error","severity":"warning","metadata":{"db":"postgres"}}}
+{"timestamp":"2026-07-08T17:24:01.622Z","payload":{"id":"evt_003","event":"payment.failed","severity":"critical","metadata":{"amount":150}}}
