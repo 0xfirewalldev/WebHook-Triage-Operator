@@ -1,19 +1,19 @@
 # Webhook Triage Operator
 
+A small, fast, headless webhook intake service in TypeScript. It runs on Node's built-in HTTP server with **zero external dependencies**, answers at once, and writes critical events to a log for triage.
+
 > [!NOTE]
-> This project was vibe-coded using AI and has been tested and verified by a select number of people.
+> This is an early-stage project. It was built with AI assistance and has been tested by a small group of people. Review the code before you rely on it in production.
 
-A lightweight, high-performance, and headless microservice built in TypeScript using Node.js's native HTTP server and TypeScript support (Node 22+). It operates with **zero external dependencies** and runs with minimal compute overhead.
+## What it does
 
-## Architecture & Design
+- **One file:** the whole service is in [`gateway.ts`](./gateway.ts).
+- **Zero dependencies:** uses only `node:http` and `node:fs`.
+- **Runs TypeScript directly:** uses Node's native type stripping, so there is no build step.
+- **Fast response:** payloads that need triage are written to the log in the background. The HTTP response does not wait for the log write.
+- **CORS enabled** for browser clients.
 
-- **Single File implementation**: Everything resides in [gateway.ts](file:///C:/Users/personal/Documents/WebHookTriageOperator/gateway.ts).
-- **Zero Dependencies**: Uses native `node:http` and `node:fs` modules.
-- **Direct TypeScript Execution**: Leverages Node's native type stripping (`--experimental-strip-types`), bypassing compilers and transpilation steps.
-- **Non-blocking Triage**: Payloads requiring triage are appended to the log asynchronously without delaying the HTTP response.
-- **CORS Enabled**: Out of the box support for cross-origin integration.
-
-## Interfaces
+## Payload shape
 
 ```typescript
 interface WebhookPayload {
@@ -24,28 +24,41 @@ interface WebhookPayload {
 }
 ```
 
-## Running the Server
+## Run it
 
-Start the high-performance HTTP server on the default port `3000` (or set the `PORT` environment variable):
+Needs Node 22 or later. The server listens on port `3000` by default (set `PORT` to change it).
 
 ```bash
 node --experimental-strip-types gateway.ts
 ```
 
-### Endpoints
+## Endpoints
 
-- **`POST /webhook/ingest`**: Ingest and triage webhooks.
-  - Returns `200 OK` with JSON payload `{ success: true, triaged: boolean, message: string }`.
-  - Triages payloads where `severity === 'critical'` or the `event` contains `'error'` (case-insensitive) to `critical_triage.log`.
-  - Returns `400 Bad Request` if JSON is malformed or properties fail runtime validation.
-  - Returns `404 Not Found` for other routes/methods.
+### `POST /webhook/ingest`
 
-## Running the Tests
+Accepts a JSON payload in the shape above.
 
-The gateway includes a self-contained integration test suite using standard `fetch()` which spins up a mock server on port `3001`, sends low/medium/critical/invalid payloads, validates responses, and asserts the content of `critical_triage.log` before shutting down cleanly.
+- `200 OK` with `{ "success": true, "triaged": boolean, "message": string }`.
+- A payload is **triaged** when `severity === 'critical'` or when `event` contains `error` (any case. Triaged payloads are appended to `critical_triage.log`.)
+- `400 Bad Request` when the JSON is malformed or fails validation.
+- `404 Not Found` for any other route or method.
 
-Run the test suite:
+Example:
+
+```bash
+curl -X POST http://localhost:3000/webhook/ingest \
+  -H 'Content-Type: application/json' \
+  -d '{"id":"evt_1","event":"payment.error","severity":"critical"}'
+```
+
+## Tests
+
+The file contains its own integration tests. They start a mock server on port `3001`, send low, medium, critical and invalid payloads, check the responses, and check the contents of `critical_triage.log` before they stop.
 
 ```bash
 node --experimental-strip-types gateway.ts --test
 ```
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
