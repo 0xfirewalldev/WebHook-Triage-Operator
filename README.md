@@ -39,7 +39,7 @@ node --experimental-strip-types gateway.ts
 Accepts a JSON payload in the shape above.
 
 - `200 OK` with `{ "success": true, "triaged": boolean, "message": string }`.
-- A payload is **triaged** when `severity === 'critical'` or when `event` contains `error` (any case. Triaged payloads are appended to `critical_triage.log`.)
+- A payload is **triaged** when `severity === 'critical'` or when `event` contains `error` (any case). Triaged payloads are appended to `critical_triage.log`.
 - `400 Bad Request` when the JSON is malformed or fails validation.
 - `404 Not Found` for any other route or method.
 
